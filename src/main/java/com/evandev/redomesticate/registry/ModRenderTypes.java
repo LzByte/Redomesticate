@@ -23,6 +23,17 @@ import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.Util;
 import org.joml.Matrix4f;
+//? if >=26.4 {
+/^import net.minecraft.client.renderer.oit.OitStage;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
+^///?} elif >=26.3 {
+/^import net.minecraft.client.renderer.oit.OitPipelineSet;
+^///?}
 
 /^*
  * Custom render types. 26.1+ builds them from render pipelines; the shaders are the vanilla glint and end portal ones.
@@ -60,11 +71,21 @@ public class ModRenderTypes {
     //?}
 
     /^* Additive, depth tested glint used by the psychic wall and healing aura. ^/
+    //? if >=26.4 {
+    /^private static final Map<OitStage, RenderPipeline> GLINT_ADDITIVE_STAGES = new HashMap<>();
+    private static final Function<OitStage, RenderPipeline> GLINT_ADDITIVE = stage -> GLINT_ADDITIVE_STAGES.computeIfAbsent(stage, ModRenderTypes::additiveGlint);
+    ^///?} else {
     private static final RenderPipeline GLINT_ADDITIVE = RenderPipeline.builder(GLINT_SNIPPET)
             .withLocation(id("pipeline/glint_additive"))
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true))
             .build();
+    //?}
+    //? if >=26.3 <26.4 {
+    /^private static final OitPipelineSet GLINT_ADDITIVE_OIT = OitPipelineSet.builder("redomesticate_glint_additive", RenderPipeline.builder(GLINT_SNIPPET)
+            .withFragmentShader(id("core/glint_additive"))
+            .withShaderDefine("OIT_ADDITIVE")).build();
+    ^///?}
 
     /^* Opaque glint-shaded geometry used by the shadow hands. ^/
     private static final RenderPipeline GLINT_OPAQUE = RenderPipeline.builder(GLINT_SNIPPET)
@@ -73,32 +94,75 @@ public class ModRenderTypes {
             .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true))
             .build();
 
-    public static final RenderType VOID_CLOUD = RenderType.create("void_cloud", RenderSetup.builder(RenderPipelines.END_PORTAL)
+    //? if >=26.4 {
+    /^private static final RenderPipeline END_PORTAL = RenderPipelines.endPortal(new RenderPipelines.EndPortalParameters(false, false));
+    ^///?} else {
+    private static final RenderPipeline END_PORTAL = RenderPipelines.END_PORTAL;
+    //?}
+
+    public static final RenderType VOID_CLOUD = RenderType.create("void_cloud", opaqueSetup(END_PORTAL)
             .withTexture("Sampler0", AbstractEndPortalRenderer.END_SKY_LOCATION)
             .withTexture("Sampler1", id("textures/void_cloud.png"))
             .createRenderSetup());
-    public static final RenderType PSYCHIC_WALL_BORDER = RenderType.create("psychic_wall_border", RenderSetup.builder(GLINT_ADDITIVE)
+    public static final RenderType PSYCHIC_WALL_BORDER = RenderType.create("psychic_wall_border", additiveSetup()
             .withTexture("Sampler0", id("textures/psychic_wall_border.png"))
             .sortOnUpload()
             .createRenderSetup());
-    public static final RenderType HEALING_AURA = RenderType.create("healing_aura", RenderSetup.builder(GLINT_ADDITIVE)
+    public static final RenderType HEALING_AURA = RenderType.create("healing_aura", additiveSetup()
             .withTexture("Sampler0", id("textures/healing_aura.png"))
             .sortOnUpload()
             .createRenderSetup());
-    public static final RenderType IFRAME_GLINT = RenderType.create("iframe_glint", RenderSetup.builder(RenderPipelines.GLINT)
+    public static final RenderType IFRAME_GLINT = RenderType.create("iframe_glint", opaqueSetup(RenderPipelines.GLINT)
+            //? if >=26.3 {
+            /^.withForcedSolidModelPhase()
+            ^///?}
             .withTexture("Sampler0", id("textures/immunity_frame_overlay.png"))
             .setTextureTransform(new TextureTransform("iframe_texturing", () -> scrollingMatrix(3, 7L, (float) (Math.PI / 4F), false)))
             .createRenderSetup());
-    public static final RenderType SHADOW_HAND_ENTITY = RenderType.create("shadow_hand_entity", RenderSetup.builder(GLINT_OPAQUE)
+    public static final RenderType SHADOW_HAND_ENTITY = RenderType.create("shadow_hand_entity", opaqueSetup(GLINT_OPAQUE)
             .withTexture("Sampler0", id("textures/shadow_hand.png"))
             .setTextureTransform(new TextureTransform("shadow_hand_texturing", () -> scrollingMatrix(0.5F, 2L, 0, true)))
             .useLightmap()
             .createRenderSetup());
-    public static final RenderType PSYCHIC_WALL = RenderType.create("psychic_wall", RenderSetup.builder(GLINT_ADDITIVE)
+    public static final RenderType PSYCHIC_WALL = RenderType.create("psychic_wall", additiveSetup()
             .withTexture("Sampler0", id("textures/psychic_wall_overlay.png"))
             .setTextureTransform(new TextureTransform("psychic_wall_texturing", ModRenderTypes::psychicWallMatrix))
             .sortOnUpload()
             .createRenderSetup());
+
+    private static RenderSetup.RenderSetupBuilder additiveSetup() {
+        return RenderSetup.builder(GLINT_ADDITIVE)
+                //? if >=26.3 <26.4 {
+                /^.setOitPipelines(GLINT_ADDITIVE_OIT)
+                ^///?}
+                ;
+    }
+
+    private static RenderSetup.RenderSetupBuilder opaqueSetup(RenderPipeline pipeline) {
+        //? if >=26.4 {
+        /^return RenderSetup.nonOitBuilder(pipeline);
+        ^///?} else {
+        return RenderSetup.builder(pipeline);
+        //?}
+    }
+
+    //? if >=26.4 {
+    /^private static RenderPipeline additiveGlint(@Nullable OitStage stage) {
+        RenderPipeline.Builder builder = RenderPipeline.builder(GLINT_SNIPPET)
+                .withLocation(id("pipeline/glint_additive" + (stage == null ? "" : "_" + stage.name().toLowerCase(Locale.ROOT))))
+                .withFragmentShader(id("core/glint_additive"));
+        if (stage == null) {
+            return builder.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+                    .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true))
+                    .build();
+        }
+        return builder.withShaderDefine("OIT_ADDITIVE").withSnippet(switch (stage) {
+            case DEPTH_BOUNDS -> RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET;
+            case TRANSMITTANCE -> RenderPipelines.OIT_TRANSMITTANCE_SNIPPET;
+            case ACCUMULATE -> RenderPipelines.OIT_ACCUMULATE_SNIPPET;
+        }).build();
+    }
+    ^///?}
 
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, path);

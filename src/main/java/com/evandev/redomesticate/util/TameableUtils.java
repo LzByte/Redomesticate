@@ -70,6 +70,7 @@ public class TameableUtils {
     private static final String PET_BED_Z = "PetBedZ";
     private static final String PET_BED_DIMENSION = "PetBedDimension";
     private static final String FALL_DISTANCE_SYNC = "SyncedFallDistance";
+    private static final String ZOMBIE_PET = "ZombiePet";
     private static final String SAFE_PET_HEALTH = "SafePetHealth";
     private static final String COLLAR_SWAP_COOLDOWN = "CollarSwapCooldown";
     private static final ResourceLocation HEALTH_BOOST_UUID = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "health_boost");
@@ -543,7 +544,7 @@ public class TameableUtils {
     }
 
     public static void destroyRandomPlants(LivingEntity living) {
-        if ((living.tickCount + living.getId()) % 200 == 0) {
+        if (living.level() instanceof ServerLevel level && (living.tickCount + living.getId()) % 200 == 0) {
             int range = 2;
             List<BlockPos> plants = new ArrayList<>();
             List<BlockPos> grasses = new ArrayList<>();
@@ -568,13 +569,13 @@ public class TameableUtils {
             for (BlockPos plant : plants) {
                 living.level().setBlockAndUpdate(plant, Blocks.AIR.defaultBlockState());
                 for (int i = 0; i < 1 + r.nextInt(2); i++) {
-                    living.level().addParticle(ModParticles.BLIGHT.get(), plant.getX() + r.nextFloat(), plant.getY() + r.nextFloat(), plant.getZ() + r.nextFloat(), 0, 0.08F, 0);
+                    level.sendParticles(ModParticles.BLIGHT.get(), plant.getX() + r.nextFloat(), plant.getY() + r.nextFloat(), plant.getZ() + r.nextFloat(), 0, 0, 0.08F, 0, 1.0D);
                 }
             }
             for (BlockPos dirt : grasses) {
                 living.level().setBlockAndUpdate(dirt, r.nextBoolean() ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.DIRT.defaultBlockState());
                 for (int i = 0; i < 1 + r.nextInt(2); i++) {
-                    living.level().addParticle(ModParticles.BLIGHT.get(), dirt.getX() + r.nextFloat(), dirt.getY() + 1, dirt.getZ() + r.nextFloat(), 0, 0.08F, 0);
+                    level.sendParticles(ModParticles.BLIGHT.get(), dirt.getX() + r.nextFloat(), dirt.getY() + 1, dirt.getZ() + r.nextFloat(), 0, 0, 0.08F, 0, 1.0D);
                 }
             }
         }
@@ -621,6 +622,24 @@ public class TameableUtils {
                 attractor.level().addFreshEntity(highlight);
             }
         }
+    }
+
+    public static void clearHazards(LivingEntity pet) {
+        pet.setDeltaMovement(Vec3.ZERO);
+        pet.resetFallDistance();
+        pet.clearFire();
+        pet.setTicksFrozen(0);
+        pet.setAirSupply(pet.getMaxAirSupply());
+    }
+
+    public static boolean isZombiePet(LivingEntity entity) {
+        return NbtCompat.getBoolean(ModEntityData.getOrCreateEntityTag(entity), ZOMBIE_PET);
+    }
+
+    public static void setZombiePet(LivingEntity entity, boolean zombie) {
+        CompoundTag tag = ModEntityData.getOrCreateEntityTag(entity);
+        tag.putBoolean(ZOMBIE_PET, zombie);
+        sync(entity, tag);
     }
 
     public static int getImmuneTime(LivingEntity enchanted) {
@@ -746,12 +765,16 @@ public class TameableUtils {
                 (entity.getHealth() / entity.getMaxHealth()) <= ModConfig.get().petInjuredStatusHealthRatio;
     }
 
+    public static boolean canAttackOwnersTarget(LivingEntity pet, LivingEntity target) {
+        return !hasSameOwnerAs(pet, target) && (ModConfig.get().petsAttackPlayers || !(target instanceof Player));
+    }
+
     public static boolean wantsToAttack(LivingEntity pet, @Nullable LivingEntity enemy) {
         if (!isTamed(pet)) {
             return true;
         }
 
-        if (enemy != null && hasSameOwnerAs(pet, enemy)) {
+        if (enemy != null && !canAttackOwnersTarget(pet, enemy)) {
             return false;
         }
 

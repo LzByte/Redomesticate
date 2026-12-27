@@ -12,20 +12,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.OwnableEntity;
 import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.EntityAccessor;
-import snownee.jade.api.IEntityComponentProvider;
-import snownee.jade.api.ITooltip;
 import snownee.jade.api.StreamServerDataProvider;
-import snownee.jade.api.config.IPluginConfig;
 
 import java.util.UUID;
 
-public enum PetOwnerProvider implements IEntityComponentProvider, StreamServerDataProvider<EntityAccessor, Component> {
+public enum PetOwnerProvider implements StreamServerDataProvider<EntityAccessor, Component> {
     INSTANCE;
-
-    @Override
-    public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
-        decodeFromData(accessor).ifPresent(name -> tooltip.add(Component.translatable("jade.owner", name)));
-    }
 
     @Override
     public @Nullable Component streamData(EntityAccessor accessor) {

@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,7 +22,6 @@ public class FollowOwner2Goal extends Goal {
     private final Mob tamable;
     private final LevelReader level;
     private final double speedModifier;
-    private final PathNavigation navigation;
     private final float stopDistance;
     private final float startDistance;
     private final boolean canFly;
@@ -35,7 +33,6 @@ public class FollowOwner2Goal extends Goal {
         this.tamable = animal;
         this.level = animal.level();
         this.speedModifier = speedModifier;
-        this.navigation = animal.getNavigation();
         this.startDistance = startDistance;
         this.stopDistance = stopDistance;
         this.canFly = flies;
@@ -61,7 +58,7 @@ public class FollowOwner2Goal extends Goal {
     }
 
     public boolean canContinueToUse() {
-        if (this.navigation.isDone()) {
+        if (this.tamable.getNavigation().isDone()) {
             return false;
         } else if (((ICommandableMob) this.tamable).redomesticate$isStayingStill()) {
             return false;
@@ -80,7 +77,7 @@ public class FollowOwner2Goal extends Goal {
 
     public void stop() {
         this.owner = null;
-        this.navigation.stop();
+        this.tamable.getNavigation().stop();
         this.tamable.setPathfindingMalus(PathType.WATER, this.oldWaterCost);
     }
 
@@ -95,7 +92,7 @@ public class FollowOwner2Goal extends Goal {
                 if (this.tamable.distanceToSqr(this.owner) >= 144.0D && !ModConfig.get().disablePetTeleportation) {
                     this.teleportToOwner();
                 } else {
-                    this.navigation.moveTo(this.owner, this.speedModifier);
+                    this.tamable.getNavigation().moveTo(this.owner, this.speedModifier);
                 }
             }
         }
@@ -123,7 +120,7 @@ public class FollowOwner2Goal extends Goal {
             return false;
         } else {
             this.tamable.moveTo((double) p_25304_ + 0.5D, p_25305_, (double) p_25306_ + 0.5D, this.tamable.getYRot(), this.tamable.getXRot());
-            this.navigation.stop();
+            this.tamable.getNavigation().stop();
             return true;
         }
     }

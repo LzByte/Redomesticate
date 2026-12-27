@@ -105,7 +105,11 @@
       "required": false
     },
     {
-      "id": "redomesticate:void_cloud",
+      "id": "redomesticate:disc_jockey",
+      "required": false
+    },
+    {
+      "id": "redomesticate:undead_curse",
       "required": false
     }
   ]

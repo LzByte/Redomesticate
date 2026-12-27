@@ -16,7 +16,7 @@ public class RedomesticatePlugin implements IWailaPlugin {
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
-        registration.registerEntityComponent(PetOwnerProvider.INSTANCE, LivingEntity.class);
+        registration.registerEntityComponent(PetOwnerComponentProvider.INSTANCE, LivingEntity.class);
         registration.registerEntityComponent(RedomesticateComponentProvider.INSTANCE, LivingEntity.class);
     }
 }

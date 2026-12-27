@@ -12,10 +12,18 @@ import com.evandev.redomesticate.registry.ModEntities;
 import com.evandev.redomesticate.registry.ModParticles;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.EntityType;
+//? if >=26.4 {
+/*import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+*///?} else {
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+//?}
 
 //? if <26.1 {
 import com.evandev.redomesticate.Constants;
@@ -34,6 +42,15 @@ public class RedomesticateFabricClient implements ClientModInitializer {
     @Override
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void onInitializeClient() {
+        //? if >=26.4 {
+        /*registerRenderer(ModEntities.CHAIN_LIGHTNING.get(), ChainLightningRender::new);
+        registerRenderer(ModEntities.GIANT_BUBBLE.get(), GiantBubbleRender::new);
+        registerRenderer(ModEntities.PSYCHIC_WALL.get(), PsychicWallRender::new);
+        registerRenderer(ModEntities.HIGHLIGHTED_BLOCK.get(), HighlightedBlockRender::new);
+        registerRenderer(ModEntities.FOLLOWING_JUKEBOX.get(), JukeboxFollowerRender::new);
+        registerRenderer(ModEntities.RECALL_BALL.get(), RecallBallRender::new);
+        registerRenderer(ModEntities.FEATHER.get(), FeatherRender::new);
+        *///?} else {
         EntityRendererRegistry.register(ModEntities.CHAIN_LIGHTNING.get(), ChainLightningRender::new);
         EntityRendererRegistry.register(ModEntities.GIANT_BUBBLE.get(), GiantBubbleRender::new);
         EntityRendererRegistry.register(ModEntities.PSYCHIC_WALL.get(), PsychicWallRender::new);
@@ -41,6 +58,7 @@ public class RedomesticateFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.FOLLOWING_JUKEBOX.get(), JukeboxFollowerRender::new);
         EntityRendererRegistry.register(ModEntities.RECALL_BALL.get(), RecallBallRender::new);
         EntityRendererRegistry.register(ModEntities.FEATHER.get(), FeatherRender::new);
+        //?}
 
         ParticleFactoryRegistry.getInstance().register(ModParticles.DEFLECTION_SHIELD.get(), new ParticleDeflectionShield.Factory());
         ParticleFactoryRegistry.getInstance().register(ModParticles.MAGNET.get(), ParticleMagnet.Factory::new);
@@ -104,5 +122,11 @@ public class RedomesticateFabricClient implements ClientModInitializer {
 
         FabricNetworking.initClient();
     }
+
+    //? if >=26.4 {
+    /*private static <T extends Entity> void registerRenderer(EntityType<T> type, EntityRendererProvider<T> provider) {
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
+    }
+    *///?}
 }
 //?}

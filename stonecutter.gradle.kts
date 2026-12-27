@@ -1,7 +1,7 @@
 plugins {
     id("dev.kikugie.stonecutter")
-    id("net.fabricmc.fabric-loom") version "1.15-SNAPSHOT" apply false
-    id("net.neoforged.moddev") version "2.0.141" apply false
+    id("net.fabricmc.fabric-loom") version "1.20.2" apply false
+    id("net.neoforged.moddev") version "2.0.147" apply false
     id("me.modmuss50.mod-publish-plugin") version "2.2.1" apply false
 }
 
@@ -11,15 +11,32 @@ stonecutter parameters {
     constants.match(node.metadata.project.substringAfterLast('-'), "fabric", "neoforge")
 
     replacements {
+        string(eval(node.metadata.version, ">=26.4")) {
+            replace("Mth.clamp(", "Math.clamp(")
+            replace("properties.mapColor(color)", "properties.mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color))")
+            replace("import net.minecraft.world.level.block.SoundType;", "import net.minecraft.world.level.block.sounds.BlockSoundSets;")
+            replace("sound(SoundType.", "sound(BlockSoundSets.")
+            replace("Fluids.WATER.getSource(false)", "Fluids.WATER.getSource()")
+            replace("import net.minecraft.client.renderer.RenderPipelines;", "import net.minecraft.client.renderer.pipeline.RenderPipelines;")
+            replace("projectionCodec(), overrideLiquidSettingsCodec())", "projectionCodec(), overrideLiquidSettingsCodec(), cornerConstraintCodec())")
+        }
+        string(eval(node.metadata.version, ">=26.3 <26.4")) {
+            replace("com.mojang.blaze3d.pipeline.RenderPipeline;", "com.mojang.renderpearl.api.pipeline.RenderPipeline;")
+            replace("com.mojang.blaze3d.vertex.VertexFormat;", "com.mojang.renderpearl.api.vertex.VertexFormat;")
+        }
+        string(eval(node.metadata.version, ">=26.2")) {
+            replace("CompareOp.LESS_THAN_OR_EQUAL", "CompareOp.GREATER_THAN_OR_EQUAL")
+        }
         string(eval(node.metadata.version, ">=26.3")) {
             replace("RegistryCodecs.homogeneousList(", "RegistryCodecs.holderSet(")
             replace("poseStack.mulPose(", "poseStack.rotate(")
             replace("matrixStackIn.mulPose(", "matrixStackIn.rotate(")
             replace("net.minecraft.core.RegistryCodecs;", "net.minecraft.core.registries.codec.RegistryCodecs;")
-            replace("com.mojang.blaze3d.pipeline.", "com.mojang.renderpearl.api.pipeline.")
+            replace("com.mojang.blaze3d.pipeline.BlendFunction;", "com.mojang.renderpearl.api.pipeline.BlendFunction;")
+            replace("com.mojang.blaze3d.pipeline.ColorTargetState;", "com.mojang.renderpearl.api.pipeline.ColorTargetState;")
+            replace("com.mojang.blaze3d.pipeline.DepthStencilState;", "com.mojang.renderpearl.api.pipeline.DepthStencilState;")
             replace("com.mojang.blaze3d.platform.CompareOp;", "com.mojang.renderpearl.api.pipeline.CompareOp;")
             replace("com.mojang.blaze3d.PrimitiveTopology;", "com.mojang.renderpearl.api.pipeline.PrimitiveTopology;")
-            replace("com.mojang.blaze3d.vertex.VertexFormat;", "com.mojang.renderpearl.api.vertex.VertexFormat;")
             replace("PushReaction.BLOCK", "PushReaction.IMMOVEABLE")
             replace("getAttackAnim(", "getSwingAnimation(")
         }

@@ -24,13 +24,17 @@ public class FriendlyFireCommon {
             return false;
         }
 
-        if (attacker instanceof Player player && player.isShiftKeyDown()) {
+        if (attacker instanceof Player player && canSneakAttack(player)) {
             return false;
         }
 
         final UUID ownerId = getOwner(victim);
 
         return ownerId != null && ownerId.equals(attacker.getUUID());
+    }
+
+    public static boolean canSneakAttack(Player player) {
+        return ModConfig.get().sneakToAttackPets && player.isShiftKeyDown();
     }
 
     @Nullable

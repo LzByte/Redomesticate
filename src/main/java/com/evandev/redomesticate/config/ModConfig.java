@@ -21,10 +21,14 @@ public class ModConfig {
     public boolean trinaryCommandSystem = true;
     public boolean tameableHorse = true;
     public boolean tameableFox = true;
+    public boolean tameableAxolotl = true;
     public boolean swingThroughPets = true;
+    public boolean sneakToAttackPets = true;
+    public boolean petsAttackPlayers = true;
     public boolean rottenApple = true;
     public boolean petBedRespawns = true;
     public boolean rabbitsScareRavagers = true;
+    public boolean animalTamerVillager = true;
     public int petStoreVillageWeight = 17;
     public boolean disablePetTeleportation = false;
     public boolean petWontAttackWhenInjured = true;

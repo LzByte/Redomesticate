@@ -15,6 +15,18 @@
     {
       "id": "redomesticate:ore_scenting",
       "required": false
+    },
+    {
+      "id": "redomesticate:void_cloud",
+      "required": false
+    },
+    {
+      "id": "redomesticate:muffled",
+      "required": false
+    },
+    {
+      "id": "redomesticate:charisma",
+      "required": false
     }
   ]
 }

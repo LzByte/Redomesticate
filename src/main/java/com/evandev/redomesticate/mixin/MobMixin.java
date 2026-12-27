@@ -1,5 +1,11 @@
 package com.evandev.redomesticate.mixin;
 
+import org.spongepowered.asm.mixin.Shadow;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import com.evandev.redomesticate.content.entity.ai.AquaticMoveControl;
 import com.evandev.redomesticate.util.VersionCompat;
 import com.evandev.redomesticate.util.NbtCompat;
 import com.evandev.redomesticate.api.ICommandableMob;
@@ -53,8 +59,46 @@ public abstract class MobMixin extends LivingEntity implements ICommandableMob, 
     private static final EntityDataAccessor<Boolean> redomesticate$IS_TAMED = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BOOLEAN);
     //?}
 
+    @Shadow
+    protected MoveControl moveControl;
+    @Shadow
+    protected PathNavigation navigation;
+    @Unique
+    private @Nullable MoveControl redomesticate$landMoveControl;
+    @Unique
+    private @Nullable PathNavigation redomesticate$landNavigation;
+
     protected MobMixin(EntityType<? extends LivingEntity> type, Level level) {
         super(type, level);
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void redomesticate$updateAmphibiousMovement(CallbackInfo ci) {
+        if (this.level().isClientSide()) return;
+
+        boolean swimming = this.isInWaterOrBubble() && TameableUtils.isTamed(this) && TameableUtils.hasEnchant(this, ModEnchantments.AMPHIBIOUS);
+        if (swimming && this.redomesticate$landNavigation == null) {
+            if (this.navigation instanceof WaterBoundPathNavigation || this.navigation instanceof AmphibiousPathNavigation) return;
+
+            Mob mob = (Mob) (Object) this;
+            this.navigation.stop();
+            this.redomesticate$landMoveControl = this.moveControl;
+            this.redomesticate$landNavigation = this.navigation;
+            this.moveControl = new AquaticMoveControl(mob);
+            this.navigation = new com.evandev.redomesticate.content.entity.ai.AmphibiousPathNavigation(mob, this.level());
+        } else if (!swimming && this.redomesticate$landNavigation != null) {
+            this.moveControl = this.redomesticate$landMoveControl;
+            this.navigation = this.redomesticate$landNavigation;
+            this.redomesticate$landMoveControl = null;
+            this.redomesticate$landNavigation = null;
+        }
+    }
+
+    @Inject(method = "playAmbientSound", at = @At("HEAD"), cancellable = true)
+    private void redomesticate$muffleAmbientSound(CallbackInfo ci) {
+        if (TameableUtils.isTamed(this) && TameableUtils.hasEnchant(this, ModEnchantments.MUFFLED)) {
+            ci.cancel();
+        }
     }
 
     @Inject(method = "checkDespawn", at = @At("HEAD"), cancellable = true)

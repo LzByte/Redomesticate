@@ -22,6 +22,7 @@ public class ModTags {
     public static final TagKey<EntityType<?>> PETSTORE_CAGE_1 = registerEntity("petstore_cage_1");
     public static final TagKey<EntityType<?>> PETSTORE_CAGE_2 = registerEntity("petstore_cage_2");
     public static final TagKey<EntityType<?>> PETSTORE_CAGE_3 = registerEntity("petstore_cage_3");
+    public static final TagKey<EntityType<?>> REFUSES_COLLAR_TAGS = registerEntity("refuses_collar_tags");
     public static final TagKey<EntityType<?>> REFUSES_PET_BEDS = registerEntity("refuses_pet_beds");
     public static final TagKey<EntityType<?>> INFAMY_TARGET_ATTRACTED = registerEntity("infamy_target_attracted");
     public static final TagKey<EntityType<?>> USES_BRAIN_AI = registerEntity("uses_brain_ai");

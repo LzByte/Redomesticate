@@ -99,7 +99,7 @@ public class ModEnchantments {
         var items = context.lookup(Registries.ITEM);
         register(context, CHAIN_LIGHTNING, Enchantment.enchantment(Enchantment.definition(
                         items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                        5,
+                        2,
                         2,
                         Enchantment.dynamicCost(8, 7),
                         Enchantment.dynamicCost(25, 7),
@@ -132,7 +132,7 @@ public class ModEnchantments {
         );
         register(context, WARPING_BITE, Enchantment.enchantment(Enchantment.definition(
                         items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                        5,
+                        2,
                         1,
                         Enchantment.dynamicCost(7, 7),
                         Enchantment.dynamicCost(25, 7),
@@ -142,14 +142,14 @@ public class ModEnchantments {
         register(context, IMMUNITY_FRAME, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
                 5,
-                1,
+                3,
                 Enchantment.dynamicCost(5, 7),
                 Enchantment.dynamicCost(25, 7),
                 2)).exclusiveWith(HolderSet.direct(enchantments.getOrThrow(ModEnchantments.DEFLECTION), enchantments.getOrThrow(ModEnchantments.BLAZING_PROTECTION)))
         );
         register(context, UNDEAD_CURSE, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 1,
                 Enchantment.dynamicCost(4, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -157,7 +157,7 @@ public class ModEnchantments {
         );
         register(context, HEALTH_BOOST, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                10,
                 3,
                 Enchantment.dynamicCost(5, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -173,7 +173,7 @@ public class ModEnchantments {
         );
         register(context, DEFLECTION, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                2,
                 1,
                 Enchantment.dynamicCost(5, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -189,7 +189,7 @@ public class ModEnchantments {
         );
         register(context, SPEEDSTER, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                2,
                 3,
                 Enchantment.dynamicCost(5, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -197,7 +197,7 @@ public class ModEnchantments {
         );
         register(context, HEALING_AURA, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                2,
                 2,
                 Enchantment.dynamicCost(12, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -205,7 +205,7 @@ public class ModEnchantments {
         );
         register(context, HEALTH_SIPHON, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                2,
                 1,
                 Enchantment.dynamicCost(12, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -213,7 +213,7 @@ public class ModEnchantments {
         );
         register(context, VAMPIRE, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 2,
                 Enchantment.dynamicCost(10, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -221,7 +221,7 @@ public class ModEnchantments {
         );
         register(context, BUBBLING, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 2,
                 Enchantment.dynamicCost(10, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -229,7 +229,7 @@ public class ModEnchantments {
         );
         register(context, LINKED_INVENTORY, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                10,
                 1,
                 Enchantment.dynamicCost(5, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -237,7 +237,7 @@ public class ModEnchantments {
         );
         register(context, PSYCHIC_WALL, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 3,
                 Enchantment.dynamicCost(9, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -253,7 +253,7 @@ public class ModEnchantments {
         );
         register(context, MAGNETIC, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                2,
                 1,
                 Enchantment.dynamicCost(11, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -261,7 +261,7 @@ public class ModEnchantments {
         );
         register(context, INFAMY_CURSE, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 1,
                 Enchantment.dynamicCost(11, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -269,7 +269,7 @@ public class ModEnchantments {
         );
         register(context, GLUTTONOUS, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                10,
                 1,
                 Enchantment.dynamicCost(4, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -285,7 +285,7 @@ public class ModEnchantments {
         );
         register(context, ORE_SCENTING, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 3,
                 Enchantment.dynamicCost(9, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -293,7 +293,7 @@ public class ModEnchantments {
         );
         register(context, POISON_RESISTANCE, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                10,
                 1,
                 Enchantment.dynamicCost(8, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -301,7 +301,7 @@ public class ModEnchantments {
         );
         register(context, MUFFLED, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 1,
                 Enchantment.dynamicCost(5, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -309,7 +309,7 @@ public class ModEnchantments {
         );
         register(context, DISC_JOCKEY, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                2,
                 1,
                 Enchantment.dynamicCost(6, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -317,7 +317,7 @@ public class ModEnchantments {
         );
         register(context, CHARISMA, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 3,
                 Enchantment.dynamicCost(7, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -325,7 +325,7 @@ public class ModEnchantments {
         );
         register(context, SHADOW_HANDS, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 4,
                 Enchantment.dynamicCost(8, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -333,7 +333,7 @@ public class ModEnchantments {
         );
         register(context, FROST_FANG, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                2,
                 1,
                 Enchantment.dynamicCost(7, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -341,7 +341,7 @@ public class ModEnchantments {
         );
         register(context, TETHERED_TELEPORT, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                10,
                 1,
                 Enchantment.dynamicCost(4, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -349,7 +349,7 @@ public class ModEnchantments {
         );
         register(context, IMMATURITY_CURSE, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 1,
                 Enchantment.dynamicCost(4, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -357,15 +357,15 @@ public class ModEnchantments {
         );
         register(context, BLAZING_PROTECTION, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
                 1,
+                3,
                 Enchantment.dynamicCost(4, 7),
                 Enchantment.dynamicCost(25, 7),
                 2)).exclusiveWith(checkCompatible(enchantments, IMMUNITY_FRAME, DEFLECTION, AMPHIBIOUS, FROST_FANG, SHADOW_HANDS))
         );
         register(context, BLIGHT_CURSE, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 1,
                 Enchantment.dynamicCost(4, 7),
                 Enchantment.dynamicCost(25, 7),
@@ -374,7 +374,7 @@ public class ModEnchantments {
         );
         register(context, VOID_CLOUD, Enchantment.enchantment(Enchantment.definition(
                 items.getOrThrow(ModTags.COLLAR_TAG_KEY),
-                5,
+                1,
                 1,
                 Enchantment.dynamicCost(4, 7),
                 Enchantment.dynamicCost(25, 7),

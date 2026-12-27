@@ -15,7 +15,6 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
-import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 //? if >=26.3 {
@@ -61,24 +60,6 @@ public class FabricModLoot {
 
             if (key.equals(BuiltInLootTables.ANCIENT_CITY)) {
                 addEnchantedBookPool(tableBuilder, registries, ModEnchantments.MUFFLED, (float) ModConfig.get().muffledLootChance);
-            }
-
-            if (key.location().getPath().equals("chests/pet_shop") && key.location().getNamespace().equals("redomesticate")) {
-                tableBuilder.pool(LootPool.lootPool()
-                        .setRolls(between(1, 2))
-                        .when(LootItemRandomChanceCondition.randomChance(0.5F))
-                        .add(LootItem.lootTableItem(ModItems.COLLAR_TAG.get())
-                                .setWeight(1)
-                                //? if >=26.3 {
-                                /*.apply(EnchantWithLevelsFunction.enchantWithLevels(registries.lookupOrThrow(Registries.ENCHANTMENT), between(12, 40)))
-                                *///?} else {
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(registries, between(12, 40)))
-                                //?}
-                        )
-                        .add(LootItem.lootTableItem(ModItems.COLLAR_TAG.get())
-                                .setWeight(2)
-                        ).build()
-                );
             }
         });
     }

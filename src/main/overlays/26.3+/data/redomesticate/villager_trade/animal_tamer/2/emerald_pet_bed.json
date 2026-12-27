@@ -8,5 +8,127 @@
   },
   "max_uses": 6,
   "xp": 7,
-  "reputation_discount": 0.05
+  "reputation_discount": 0.05,
+  "given_item_modifier": [
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_orange",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.5
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_magenta",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.3333333333333333
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_light_blue",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.25
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_yellow",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.2
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_lime",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.16666666666666666
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_pink",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.14285714285714285
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_gray",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.125
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_light_gray",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.1111111111111111
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_cyan",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.1
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_purple",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.09090909090909091
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_blue",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.08333333333333333
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_brown",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.07692307692307693
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_green",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.07142857142857142
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_red",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.06666666666666667
+      }
+    },
+    {
+      "type": "minecraft:set_item",
+      "item": "redomesticate:pet_bed_black",
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.0625
+      }
+    }
+  ]
 }

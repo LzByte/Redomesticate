@@ -40,6 +40,9 @@ import java.util.Optional;
 /*import net.minecraft.world.entity.EntitySpawnReason;
 *///?} else {
 import net.minecraft.world.entity.MobSpawnType;
+//? if >=26.4 {
+/*import net.minecraft.world.level.levelgen.structure.templatesystem.CornerConstraint;
+*///?}
 //?}
 
 public class PetshopStructurePoolElement extends LegacySinglePoolElement {
@@ -59,6 +62,15 @@ public class PetshopStructurePoolElement extends LegacySinglePoolElement {
     private static EntityType[] cage2Mobs = null;
     private static EntityType[] cage3Mobs = null;
 
+    //? if >=26.4 {
+    /*protected PetshopStructurePoolElement(Either<ResourceLocation, StructureTemplate> either, Holder<StructureProcessorList> structureProcessorListHolder, StructureTemplatePool.Projection projection, Optional<LiquidSettings> liquidSettings, Optional<CornerConstraint> cornerConstraint) {
+        super(either, structureProcessorListHolder, projection, liquidSettings, cornerConstraint);
+    }
+
+    public PetshopStructurePoolElement(ResourceLocation resourceLocation, Holder<StructureProcessorList> processors) {
+        this(Either.left(resourceLocation), processors, StructureTemplatePool.Projection.RIGID, Optional.empty(), Optional.empty());
+    }
+    *///?} else {
     protected PetshopStructurePoolElement(Either<ResourceLocation, StructureTemplate> either, Holder<StructureProcessorList> structureProcessorListHolder, StructureTemplatePool.Projection projection, Optional<LiquidSettings> liquidSettings) {
         super(either, structureProcessorListHolder, projection, liquidSettings);
     }
@@ -66,6 +78,7 @@ public class PetshopStructurePoolElement extends LegacySinglePoolElement {
     public PetshopStructurePoolElement(ResourceLocation resourceLocation, Holder<StructureProcessorList> processors) {
         super(Either.left(resourceLocation), processors, StructureTemplatePool.Projection.RIGID, Optional.empty());
     }
+    //?}
 
     @Override
     public void handleDataMarker(@NotNull LevelAccessor levelAccessor, StructureTemplate.StructureBlockInfo structureBlockInfo, @NotNull BlockPos pos, @NotNull Rotation rotation, @NotNull RandomSource random, @NotNull BoundingBox box) {

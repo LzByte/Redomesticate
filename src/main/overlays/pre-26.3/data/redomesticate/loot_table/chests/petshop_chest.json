@@ -118,7 +118,7 @@
                 "max": 40.0,
                 "min": 12.0
               },
-              "options": "#minecraft:on_random_loot"
+              "options": "#redomesticate:petshop_collar"
             }
           ],
           "name": "redomesticate:collar_tag"
@@ -242,6 +242,32 @@
           ],
           "name": "minecraft:carrot",
           "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "redomesticate:deed_of_ownership",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 2.0,
+                "min": 1.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:cookie",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "redomesticate:drum",
+          "weight": 2
         }
       ],
       "name": "petshop_chest",

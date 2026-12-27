@@ -30,7 +30,17 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+//? if >=26.4 {
+/^import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.registries.RegisterEvent;
+^///?} else {
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+//?}
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -40,6 +50,46 @@ public class NeoForgeClientEvents {
     @EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
     public static class ModBusEvents {
 
+        //? if >=26.4 {
+        /^@SubscribeEvent
+        public static void registerRenderers(RegisterEvent event) {
+            if (!event.getRegistryKey().equals(ClientRegistries.ENTITY_RENDERER)) return;
+
+            registerRenderer(event, ModEntities.CHAIN_LIGHTNING.get(), ChainLightningRender::new);
+            registerRenderer(event, ModEntities.GIANT_BUBBLE.get(), GiantBubbleRender::new);
+            registerRenderer(event, ModEntities.PSYCHIC_WALL.get(), PsychicWallRender::new);
+            registerRenderer(event, ModEntities.HIGHLIGHTED_BLOCK.get(), HighlightedBlockRender::new);
+            registerRenderer(event, ModEntities.FOLLOWING_JUKEBOX.get(), JukeboxFollowerRender::new);
+            registerRenderer(event, ModEntities.RECALL_BALL.get(), RecallBallRender::new);
+            registerRenderer(event, ModEntities.FEATHER.get(), FeatherRender::new);
+        }
+
+        @SubscribeEvent
+        public static void setupParticles(RegisterEvent event) {
+            if (!event.getRegistryKey().equals(ClientRegistries.PARTICLE_PROVIDER)) return;
+
+            registerParticle(event, ModParticles.DEFLECTION_SHIELD.get(), sprites -> new ParticleDeflectionShield.Factory());
+            registerParticle(event, ModParticles.MAGNET.get(), ParticleMagnet.Factory::new);
+            registerParticle(event, ModParticles.ZZZ.get(), ParticleZZZ.Factory::new);
+            registerParticle(event, ModParticles.GIANT_POP.get(), ParticleGiantPop.Factory::new);
+            registerParticle(event, ModParticles.SIMPLE_BUBBLE.get(), ParticleSimpleBubble.Factory::new);
+            registerParticle(event, ModParticles.VAMPIRE.get(), ParticleVampire.Factory::new);
+            registerParticle(event, ModParticles.SNIFF.get(), ParticleSniff.Factory::new);
+            registerParticle(event, ModParticles.PSYCHIC_WALL.get(), ParticlePsychicWall.Factory::new);
+            registerParticle(event, ModParticles.INTIMIDATION.get(), sprites -> new ParticleIntimidation.Factory());
+            registerParticle(event, ModParticles.BLIGHT.get(), ParticleBlight.Factory::new);
+            registerParticle(event, ModParticles.QUESTION_MARK_PARTICLE_TYPE.get(), ParticleQuestionMark.Factory::new);
+        }
+
+        private static <T extends Entity> void registerRenderer(RegisterEvent event, EntityType<T> type, EntityRendererProvider<T> provider) {
+            event.register(ClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), () -> provider);
+        }
+
+        private static <T extends ParticleOptions> void registerParticle(RegisterEvent event, ParticleType<T> type, ParticleResources.SpriteParticleRegistration<T> registration) {
+            event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(type), () -> ParticleResources.instantiateSpriteParticleRegistration(type, registration));
+        }
+
+        ^///?} else {
         @SubscribeEvent
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ModEntities.CHAIN_LIGHTNING.get(), ChainLightningRender::new);
@@ -65,6 +115,7 @@ public class NeoForgeClientEvents {
             event.registerSpriteSet(ModParticles.BLIGHT.get(), ParticleBlight.Factory::new);
             event.registerSpriteSet(ModParticles.QUESTION_MARK_PARTICLE_TYPE.get(), ParticleQuestionMark.Factory::new);
         }
+        //?}
 
         @SubscribeEvent
         @OnlyIn(Dist.CLIENT)

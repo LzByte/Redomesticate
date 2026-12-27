@@ -1,5 +1,6 @@
 package com.evandev.redomesticate.content.entity;
 
+import com.evandev.redomesticate.util.TameableUtils;
 import com.evandev.redomesticate.util.VersionCompat;
 import com.evandev.redomesticate.util.NbtCompat;
 import net.minecraft.core.particles.ParticleTypes;
@@ -120,6 +121,7 @@ public class RecallBallEntity extends Entity {
                     alive.setHealth(Math.max(2, alive.getMaxHealth() * 0.25F));
                     alive.setYRot(random.nextFloat() * 360 - 180);
                     alive.setPos(this.position());
+                    TameableUtils.clearHazards(alive);
                     level().addFreshEntity(alive);
                 }
                 this.entityData.set(FINISHED, true);

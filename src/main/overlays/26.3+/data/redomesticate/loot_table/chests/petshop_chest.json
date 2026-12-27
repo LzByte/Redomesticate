@@ -95,7 +95,7 @@
               "max": 40,
               "min": 12
             },
-            "options": "#minecraft:on_random_loot",
+            "options": "#redomesticate:petshop_collar",
             "type": "minecraft:enchant_with_levels"
           }
         },
@@ -209,6 +209,30 @@
             },
             "type": "minecraft:set_count"
           }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "redomesticate:deed_of_ownership",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cookie",
+          "weight": 3,
+          "modifier": {
+            "add": false,
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
+            },
+            "type": "minecraft:set_count"
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "redomesticate:drum",
+          "weight": 2
         }
       ],
       "name": "petshop_chest",

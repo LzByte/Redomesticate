@@ -12,6 +12,7 @@
     "AxolotlMixin",
     "CatMixin",
     "EnchantmentHelperMixin",
+    "EnchantmentMenuMixin",
     "EntityMixin",
     "EntityOutlineMixin",
     "FishingHookMixin",
@@ -35,8 +36,10 @@
     "ShootTongueMixin",
     "TamableAnimalMixin",
     "TargetGoalMixin",
+    "VillagerGoalPackagesMixin",
     "VillagerMixin",
     "WolfMixin",
+    "ZombieVillagerMixin",
     "accessor.ExperienceOrbAccessor",
     "accessor.MobAccessor",
     "accessor.PoiTypesAccessor"

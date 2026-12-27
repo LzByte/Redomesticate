@@ -204,8 +204,10 @@ public class Redomesticate {
     }
 
     @SubscribeEvent
-    public void onExplosionDetonate(ExplosionEvent.Detonate event) {
-        EventProxy.onExplosion(event.getLevel(), event.getExplosion());
+    public void onExplosionStart(ExplosionEvent.Start event) {
+        if (EventProxy.onExplosion(event.getLevel(), event.getExplosion())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent
@@ -221,7 +223,10 @@ public class Redomesticate {
 
     @SubscribeEvent
     public void onItemExpire(ItemExpireEvent event) {
-        EventProxy.onItemDespawnEvent(event.getEntity());
+        int extraLife = EventProxy.onItemDespawnEvent(event.getEntity());
+        if (extraLife > 0) {
+            event.setExtraLife(extraLife);
+        }
     }
 
     @SubscribeEvent

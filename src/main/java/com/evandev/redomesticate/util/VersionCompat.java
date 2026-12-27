@@ -1,5 +1,6 @@
 package com.evandev.redomesticate.util;
 
+import net.minecraft.world.entity.Mob;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -148,6 +149,14 @@ public class VersionCompat {
         /*entity.swing(hand, SwingAnimation.DEFAULT, updateSelf);
         *///?} else {
         entity.swing(hand, updateSelf);
+        //?}
+    }
+
+    public static void doHurtTarget(Mob attacker, ServerLevel level, Entity target) {
+        //? if >=26.1 {
+        /*attacker.doHurtTarget(level, target);
+        *///?} else {
+        attacker.doHurtTarget(target);
         //?}
     }
 

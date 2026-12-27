@@ -16,6 +16,9 @@
   "icon": "${mod_id}.png",
   "environment": "*",
   "entrypoints": {
+    "jade": [
+      "com.evandev.redomesticate.compat.jade.RedomesticatePlugin"
+    ],
     "main": [
       "com.evandev.redomesticate.fabric.Redomesticate"
     ],

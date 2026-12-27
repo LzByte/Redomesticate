@@ -57,6 +57,7 @@ public class LayerPetOverlays extends RenderLayer {
     private static final int CLOUD_COUNT = 14;
     private static final Vec3[] CLOUD_OFFSETS = new Vec3[CLOUD_COUNT];
     private static final Vec3[] CLOUD_SCALES = new Vec3[CLOUD_COUNT];
+    private static final int ZOMBIE_TINT = 0x8050A040;
     private static final ShadowHandModel SHADOW_HAND_MODEL = new ShadowHandModel();
     private static final BlazingBarModel BLAZING_BAR_MODEL = new BlazingBarModel();
     private static final ResourceLocation BLAZE_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/blaze.png");
@@ -87,12 +88,26 @@ public class LayerPetOverlays extends RenderLayer {
             int overlay = LivingEntityRenderer.getOverlayCoords(state, 0);
             this.renderOverlays(living, partialTicks, poseStack, RenderSink.of(collector), light, overlay,
                     //? if >=26.3 {
-                    /^() -> collector.submitModel(this.getParentModel(), state, poseStack, ModRenderTypes.IFRAME_GLINT, light, overlay, 0));
+                    /^() -> collector.order(1).submitModel(this.getParentModel(), state, poseStack, ModRenderTypes.IFRAME_GLINT, light, overlay, 0));
                     ^///?} else {
-                    () -> collector.submitModel(this.getParentModel(), state, poseStack, ModRenderTypes.IFRAME_GLINT, light, overlay, 0, null));
+                    () -> collector.order(1).submitModel(this.getParentModel(), state, poseStack, ModRenderTypes.IFRAME_GLINT, light, overlay, 0, null));
                     //?}
+            this.submitZombieTint(living, poseStack, collector, light, overlay, state);
             this.submitIntimidationGhosts(living, partialTicks, poseStack, collector, light, state);
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void submitZombieTint(LivingEntity living, PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, S state) {
+        if (!TameableUtils.isZombiePet(living) || living.isInvisible() || !(this.renderer instanceof LivingEntityRenderer<?, ?, ?> livingRenderer)) {
+            return;
+        }
+        ResourceLocation texture = ((LivingEntityRenderer<?, S, ?>) livingRenderer).getTextureLocation(state);
+        //? if >=26.3 {
+        /^collector.submitModel(this.getParentModel(), state, poseStack, RenderType.entityTranslucent(texture), light, overlay, ZOMBIE_TINT, null, 0);
+        ^///?} else {
+        collector.submitModel(this.getParentModel(), state, poseStack, RenderType.entityTranslucent(texture), light, overlay, ZOMBIE_TINT, null, 0, null);
+        //?}
     }
 
     @SuppressWarnings("unchecked")
@@ -132,6 +147,9 @@ public class LayerPetOverlays extends RenderLayer {
             int overlay = LivingEntityRenderer.getOverlayCoords(living, 0);
             this.renderOverlays(living, partialTicks, poseStack, RenderSink.of(buffer), light, overlay,
                     () -> this.getParentModel().renderToBuffer(poseStack, buffer.getBuffer(ModRenderTypes.IFRAME_GLINT), light, overlay));
+            if (TameableUtils.isZombiePet(living) && !living.isInvisible()) {
+                this.getParentModel().renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityTranslucent(this.getTextureLocation(living))), light, overlay, ZOMBIE_TINT);
+            }
         }
     }
     //?}

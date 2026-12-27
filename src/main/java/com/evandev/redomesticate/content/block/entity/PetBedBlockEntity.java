@@ -139,7 +139,10 @@ public class PetBedBlockEntity extends BlockEntity {
             if (entity instanceof LivingEntity living) {
                 NbtCompat.loadEntity(living, request.getEntityData());
                 living.setPos(Vec3.upFromBottomCenterOf(pos, 0.8F));
+                living.removeAllEffects();
                 living.setHealth(living.getMaxHealth());
+                TameableUtils.clearHazards(living);
+                TameableUtils.setFrozenTimeTag(living, 0);
                 if (living.getCustomName() == null && !request.getNametag().isEmpty()) {
                     living.setCustomName(Component.literal(request.getNametag()));
                 }

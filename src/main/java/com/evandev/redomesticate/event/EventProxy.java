@@ -1,5 +1,8 @@
 package com.evandev.redomesticate.event;
 
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.Difficulty;
+import com.evandev.redomesticate.content.entity.RecallBallEntity;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import com.evandev.redomesticate.util.EnchantmentValues;
 import com.evandev.redomesticate.util.VersionCompat;
@@ -83,6 +86,7 @@ import net.minecraft.world.level.GameRules;
 //? if <26.1 {
 import com.evandev.redomesticate.data.trades.BuyingItemTrade;
 import com.evandev.redomesticate.data.trades.EnchantItemTrade;
+import com.evandev.redomesticate.data.trades.SellingEnchantedBook;
 import com.evandev.redomesticate.data.trades.SellingItemTrade;
 import com.evandev.redomesticate.data.trades.SellingRandomEnchantedBook;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -91,6 +95,9 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 
 public class EventProxy {
     public static final ResourceLocation FROST_FANG_SLOW = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "frost_fang_slow");
+    private static final TargetingConditions ZOMBIE_PET_TARGETING = TargetingConditions.forCombat().range(32.0D);
+    private static final List<String> NOT_KEPT_BY_ZOMBIE_PET = List.of("UUID", "Pos", "Motion", "Rotation", "Passengers", "id", "Fire", "HurtTime", "DeathTime", "active_effects",
+            "Leash", "leash", "Sitting", "Trusted", "ArmorItems", "HandItems", "body_armor_item", "equipment", "SaddleItem", "ChestedHorse", "Items", "Inventory");
     private static final Map<Level, CollarTickTracker> COLLAR_TICK_TRACKER_MAP = new HashMap<>();
     public static List<TeleportData> teleportingPets = new ArrayList<>();
     public static MinecraftServer currentServer;
@@ -132,11 +139,11 @@ public class EventProxy {
             return false;
         }
 
-        if (source.getDirectEntity() instanceof Player player && TameableUtils.isPetOf(player, livingEntity) && !player.isShiftKeyDown()) {
+        if (source.getDirectEntity() instanceof Player player && TameableUtils.isPetOf(player, livingEntity) && !FriendlyFireCommon.canSneakAttack(player)) {
             return true;
         }
 
-        return livingEntity.isBaby() && source.getEntity() instanceof Player player2 && !player2.isShiftKeyDown();
+        return livingEntity.isBaby() && source.getEntity() instanceof Player player2 && !FriendlyFireCommon.canSneakAttack(player2);
     }
 
     public static void onServerTick(ServerLevel level) {
@@ -220,7 +227,7 @@ public class EventProxy {
     public static boolean onProjectileImpactEvent(Projectile projectile, HitResult hitResult) {
         if (hitResult instanceof EntityHitResult entityHitResult) {
             Entity hit = entityHitResult.getEntity();
-            if (projectile.getOwner() instanceof Player player) {
+            if (ModConfig.get().swingThroughPets && projectile.getOwner() instanceof Player player) {
                 if (TameableUtils.isPetOf(player, hit)) {
                     return true;
                 }
@@ -317,9 +324,9 @@ public class EventProxy {
                     }
                     isCanceled = true;
                     flag = true;
-                    if (attacker != null) {
+                    if (attacker != null && level instanceof ServerLevel serverLevel) {
                         for (int i = 0; i < 3 + entity.getRandom().nextInt(3); i++) {
-                            attacker.level().addParticle(ParticleTypes.FLAME, entity.getRandomX(0.8F), entity.getRandomY(), entity.getRandomZ(0.8F), 0.0F, 0.0F, 0.0F);
+                            serverLevel.sendParticles(ParticleTypes.FLAME, entity.getRandomX(0.8F), entity.getRandomY(), entity.getRandomZ(0.8F), 1, 0.0F, 0.0F, 0.0F, 0.0D);
                         }
                     }
                     entity.playSound(ModSounds.BLAZING_PROTECTION.get(), 1, entity.getVoicePitch());
@@ -338,16 +345,25 @@ public class EventProxy {
                 }
             }
 
-            if (!flag && TameableUtils.hasEnchant(entity, ModEnchantments.TOTAL_RECALL) && entity.getHealth() - amount <= EnchantmentValues.get(entity, ModEnchantments.TOTAL_RECALL, "health_threshold", LevelBasedValue.constant(2))) {
+            if (!flag && !level.isClientSide() && entity.isAlive() && TameableUtils.hasEnchant(entity, ModEnchantments.TOTAL_RECALL) && entity.getHealth() - amount <= EnchantmentValues.get(entity, ModEnchantments.TOTAL_RECALL, "health_threshold", LevelBasedValue.constant(2))) {
                 UUID owner = TameableUtils.getOwnerUUIDOf(entity);
                 if (owner != null) {
                     if (entity instanceof Mob mob) {
                         mob.playAmbientSound();
                     }
                     entity.playSound(SoundEvents.ENDER_CHEST_CLOSE, 1.0F, 1.5F);
-                    CompoundTag tag = NbtCompat.saveEntity(entity);
                     entity.stopRiding();
-
+                    RecallBallEntity recallBall = VersionCompat.create(ModEntities.RECALL_BALL.get(), level);
+                    if (recallBall != null) {
+                        recallBall.setOwnerUUID(owner);
+                        recallBall.setContainedData(NbtCompat.saveEntity(entity));
+                        recallBall.setContainedEntityType(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+                        recallBall.setPos(entity.getX(), Math.max(entity.getY(), level.getMinBuildHeight() + 1), entity.getZ());
+                        recallBall.setYRot(entity.getYRot());
+                        if (level.addFreshEntity(recallBall)) {
+                            entity.discard();
+                        }
+                    }
                     isCanceled = true;
                 }
             }
@@ -405,11 +421,13 @@ public class EventProxy {
                 entity.setTicksFrozen(entity.getTicksRequiredToFreeze() + EnchantmentValues.getInt(attacker, ModEnchantments.FROST_FANG, "freeze_ticks", LevelBasedValue.constant(200)));
                 Vec3 vec3 = entity.getEyePosition().subtract(attacker.getEyePosition()).normalize().scale(attacker.getBbWidth() + 0.5F);
                 Vec3 vec32 = attacker.getEyePosition().add(vec3);
-                for (int i = 0; i < 3 + attacker.getRandom().nextInt(3); i++) {
-                    float f1 = 0.2F * (attacker.getRandom().nextFloat() - 1.0F);
-                    float f2 = 0.2F * (attacker.getRandom().nextFloat() - 1.0F);
-                    float f3 = 0.2F * (attacker.getRandom().nextFloat() - 1.0F);
-                    attacker.level().addParticle(ParticleTypes.SNOWFLAKE, vec32.x + f1, vec32.y + f2, vec32.z + f3, 0.0F, 0.0F, 0.0F);
+                if (level instanceof ServerLevel serverLevel) {
+                    for (int i = 0; i < 3 + attacker.getRandom().nextInt(3); i++) {
+                        float f1 = 0.2F * (attacker.getRandom().nextFloat() - 1.0F);
+                        float f2 = 0.2F * (attacker.getRandom().nextFloat() - 1.0F);
+                        float f3 = 0.2F * (attacker.getRandom().nextFloat() - 1.0F);
+                        serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, vec32.x + f1, vec32.y + f2, vec32.z + f3, 1, 0.0F, 0.0F, 0.0F, 0.0D);
+                    }
                 }
                 TameableUtils.setFrozenTimeTag(entity, 60);
             }
@@ -431,13 +449,10 @@ public class EventProxy {
                     }
                 }
             }
-            if (!isCanceled) {
-                List<LivingEntity> nearbyHealers = TameableUtils.getNearbyHealers(entity);
-                if (!nearbyHealers.isEmpty()) {
-                    for (LivingEntity healer : nearbyHealers) {
-                        TameableUtils.setHealingAuraImpulse(healer, true);
-                    }
-                }
+        }
+        if (!isCanceled && !level.isClientSide()) {
+            for (LivingEntity healer : TameableUtils.getNearbyHealers(entity)) {
+                TameableUtils.setHealingAuraImpulse(healer, true);
             }
         }
         return isCanceled;
@@ -562,6 +577,77 @@ public class EventProxy {
                     serverPlayer.sendSystemMessage(entity.getCombatTracker().getDeathMessage());
                 }
             }
+            if (entity instanceof Mob pet && entity.level() instanceof ServerLevel serverLevel && serverLevel.getDifficulty() != Difficulty.PEACEFUL && TameableUtils.hasEnchant(pet, ModEnchantments.UNDEAD_CURSE)) {
+                spawnZombiePet(pet, serverLevel);
+            }
+        }
+    }
+
+    private static void spawnZombiePet(Mob pet, ServerLevel level) {
+        if (!(VersionCompat.create(pet.getType(), level) instanceof Mob zombie)) return;
+
+        CompoundTag data = NbtCompat.saveEntity(pet);
+        NOT_KEPT_BY_ZOMBIE_PET.forEach(data::remove);
+        data.putString("DeathLootTable", "minecraft:empty");
+        NbtCompat.loadEntity(zombie, data);
+
+        if (zombie instanceof TamableAnimal tamable) {
+            tamable.setTame(false, false);
+            VersionCompat.setOwnerUUID(tamable, null);
+        }
+        if (zombie instanceof ITameableEntity tameable) {
+            tameable.redomesticate$setTame(false);
+            tameable.redomesticate$setTameOwnerUUID(null);
+        }
+        if (zombie instanceof ICommandableMob commandable) {
+            commandable.redomesticate$setPetCommand(PetCommand.WANDER);
+        }
+
+        TameableUtils.removePetBedPos(zombie);
+        TameableUtils.setZombiePet(zombie, true);
+        zombie.copyPosition(pet);
+        zombie.setHealth(zombie.getMaxHealth());
+        if (TameableUtils.getOwnerOf(pet) instanceof Player owner && !owner.isCreative() && !owner.isSpectator()) {
+            zombie.setTarget(owner);
+        }
+        level.addFreshEntity(zombie);
+    }
+
+    private static void updateZombiePet(Mob zombie, ServerLevel level) {
+        LivingEntity target = zombie.getTarget();
+        if (target == null || !target.isAlive() || target instanceof Player player && (player.isCreative() || player.isSpectator())) {
+            target = level.getNearestPlayer(ZOMBIE_PET_TARGETING, zombie);
+            zombie.setTarget(target);
+        }
+        if (target == null) return;
+
+        if (zombie.distanceTo(target) < zombie.getBbWidth() + 0.5F) {
+            if (zombie.getAttribute(Attributes.ATTACK_DAMAGE) != null) {
+                VersionCompat.doHurtTarget(zombie, level, target);
+            } else {
+                target.hurt(zombie.damageSources().mobAttack(zombie), 2.0F);
+            }
+        } else if (zombie.getNavigation().isDone()) {
+            zombie.getNavigation().moveTo(target, 1.0D);
+        }
+    }
+
+    private static void updateFrozen(LivingEntity entity, int frozenTime) {
+        if (entity.level().isClientSide()) {
+            for (int i = 0; i < 1 + entity.getRandom().nextInt(2); i++) {
+                entity.level().addParticle(ParticleTypes.SNOWFLAKE, entity.getRandomX(0.7F), entity.getRandomY(), entity.getRandomZ(0.7F), 0.0F, 0.0F, 0.0F);
+            }
+            return;
+        }
+
+        TameableUtils.setFrozenTimeTag(entity, frozenTime - 1);
+        AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            if (frozenTime <= 1) {
+                speed.removeModifier(FROST_FANG_SLOW);
+            } else if (!speed.hasModifier(FROST_FANG_SLOW)) {
+                speed.addTransientModifier(new AttributeModifier(FROST_FANG_SLOW, -0.1F * entity.getPercentFrozen(), AttributeModifier.Operation.ADD_VALUE));
+            }
         }
     }
 
@@ -601,22 +687,32 @@ public class EventProxy {
         }
     }
 
-    public static void onItemDespawnEvent(ItemEntity itemEntity) {
-        if (itemEntity.getItem().getItem() == Items.APPLE && ModConfig.get().rottenApple) {
-            if (new Random().nextFloat() < 0.1F * itemEntity.getItem().getCount()) {
-                itemEntity.getItem().shrink(1);
+    public static int onItemDespawnEvent(ItemEntity itemEntity) {
+        ItemStack stack = itemEntity.getItem();
+        if (stack.getItem() == Items.APPLE && ModConfig.get().rottenApple) {
+            if (new Random().nextFloat() < 0.1F * stack.getCount()) {
+                itemEntity.setItem(stack.copyWithCount(stack.getCount() - 1));
                 ItemEntity rotten = new ItemEntity(itemEntity.level(), itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), new ItemStack(ModItems.ROTTEN_APPLE.get()));
                 itemEntity.level().addFreshEntity(rotten);
+                return 10;
             }
         }
+        return 0;
     }
 
     public static void onLivingUpdate(LivingEntity entity) {
         int frozenTime = TameableUtils.getFrozenTime(entity);
+        if (frozenTime > 0) {
+            updateFrozen(entity, frozenTime);
+        }
 
         if (entity instanceof Mob pet) {
             if (TameableUtils.couldBeTamed(pet) && !canTickCollar(pet)) {
                 return;
+            }
+
+            if (pet.level() instanceof ServerLevel serverLevel && TameableUtils.isZombiePet(pet)) {
+                updateZombiePet(pet, serverLevel);
             }
 
             if (!pet.level().isClientSide() && TameableUtils.isTamed(pet)) {
@@ -722,7 +818,7 @@ public class EventProxy {
                     if (TameableUtils.hasEnchant(pet, ModEnchantments.AMPHIBIOUS)) {
                         pet.setAirSupply(pet.getMaxAirSupply());
                     }
-                    if (TameableUtils.hasEnchant(pet, ModEnchantments.INTIMIDATION)) {
+                    if (TameableUtils.hasEnchant(pet, ModEnchantments.INTIMIDATION) && !pet.level().isClientSide()) {
                         TameableUtils.scareRandomMonsters(pet, TameableUtils.getEnchantLevel(pet, ModEnchantments.INTIMIDATION));
                     }
 
@@ -746,8 +842,9 @@ public class EventProxy {
 
                     int shadowHandsLevel = TameableUtils.getEnchantLevel(pet, ModEnchantments.SHADOW_HANDS);
                     if (shadowHandsLevel > 0) {
-                        RenderData.updateVisualDataForMob(entity, TameableUtils.getShadowPunchTimes(pet));
-                        if (!pet.level().isClientSide()) {
+                        if (pet.level().isClientSide()) {
+                            RenderData.updateVisualDataForMob(entity, TameableUtils.getShadowPunchTimes(pet));
+                        } else {
                             var targetEntity = TameableUtils.getPetAttackTarget(pet);
                             Entity punching = ((targetEntity instanceof Player) || (targetEntity instanceof TamableAnimal)) ? null : targetEntity;
                             int[] punchProgress = TameableUtils.getShadowPunchTimes(pet);
@@ -813,7 +910,7 @@ public class EventProxy {
                                     if (owner.getLastHurtByMob() != null && owner.getLastHurtByMob().isAlive() && !TameableUtils.hasSameOwnerAs(pet, owner.getLastHurtByMob())) {
                                         punchingTarget = owner.getLastHurtByMob();
                                     }
-                                    if (owner.getLastHurtMob() != null && owner.getLastHurtMob().isAlive() && !TameableUtils.hasSameOwnerAs(pet, owner.getLastHurtMob())) {
+                                    if (owner.getLastHurtMob() != null && owner.getLastHurtMob().isAlive() && TameableUtils.canAttackOwnersTarget(pet, owner.getLastHurtMob())) {
                                         punchingTarget = owner.getLastHurtMob();
                                     }
                                 }
@@ -879,7 +976,7 @@ public class EventProxy {
                                     blocking = owner.getLastHurtByMob();
                                     blockingFrom = owner;
                                 }
-                                if (owner.getLastHurtMob() != null && owner.getLastHurtMob().isAlive() && !TameableUtils.hasSameOwnerAs(pet, owner.getLastHurtMob())) {
+                                if (owner.getLastHurtMob() != null && owner.getLastHurtMob().isAlive() && TameableUtils.canAttackOwnersTarget(pet, owner.getLastHurtMob())) {
                                     blocking = owner.getLastHurtMob();
                                     blockingFrom = owner;
                                 }
@@ -945,31 +1042,12 @@ public class EventProxy {
                         }
                     }
                 }
-
-                if (frozenTime > 0) {
-                    TameableUtils.setFrozenTimeTag(entity, frozenTime - 1);
-                    AttributeInstance instance = entity.getAttribute(Attributes.MOVEMENT_SPEED);
-                    if (instance != null) {
-                        float f = -0.1F * entity.getPercentFrozen();
-                        if (frozenTime > 1) {
-                            AttributeModifier fangModifier = new AttributeModifier(FROST_FANG_SLOW, f, AttributeModifier.Operation.ADD_VALUE);
-                            if (!instance.hasModifier(FROST_FANG_SLOW)) {
-                                instance.addTransientModifier(fangModifier);
-                            }
-                        } else {
-                            instance.removeModifier(FROST_FANG_SLOW);
-                        }
-                    }
-                    for (int i = 0; i < 1 + entity.getRandom().nextInt(2); i++) {
-                        entity.level().addParticle(ParticleTypes.SNOWFLAKE, entity.getRandomX(0.7F), entity.getRandomY(), entity.getRandomZ(0.7F), 0.0F, 0.0F, 0.0F);
-                    }
-                }
             }
         }
     }
 
     public static boolean onSetAttackTarget(Mob mob, LivingEntity target) {
-        return TameableUtils.isTamed(mob) && target instanceof Player player && TameableUtils.isPetOf(player, mob);
+        return TameableUtils.isTamed(mob) && target instanceof Player player && (!ModConfig.get().petsAttackPlayers || TameableUtils.isPetOf(player, mob));
     }
 
     public static ItemStack onUpdateAnvil(ItemStack left, ItemStack right, int[] outCost) {
@@ -980,9 +1058,16 @@ public class EventProxy {
             ItemEnchantments rightEnchants = right.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
 
             int cost = 0;
+            boolean combined = false;
 
             for (var entry : rightEnchants.entrySet()) {
                 var enchantHolder = entry.getKey();
+                if (merged.keySet().stream().anyMatch(other -> !other.equals(enchantHolder) && !Enchantment.areCompatible(other, enchantHolder))) {
+                    cost++;
+                    continue;
+                }
+
+                combined = true;
                 int rightLevel = entry.getIntValue();
                 int leftLevel = merged.getLevel(enchantHolder);
 
@@ -996,6 +1081,8 @@ public class EventProxy {
                 int multiplier = enchantHolder.value().getAnvilCost();
                 cost += multiplier * finalLevel;
             }
+
+            if (!combined) return ItemStack.EMPTY;
 
             outCost[0] = cost;
             ItemStack copy = left.copy();
@@ -1024,7 +1111,7 @@ public class EventProxy {
             level2.add(new SellingItemTrade(Items.TROPICAL_FISH_BUCKET, 2, 1, 6, 7));
             level2.add(new BuyingItemTrade(ModItems.COLLAR_TAG.get(), 5, 1, 12, 7));
             level2.add(new SellingItemTrade(Items.APPLE, 4, 12, 3, 7));
-            level2.add(new SellingItemTrade(ModBlocks.PET_BED_BLOCKS.get(DyeColor.WHITE).get().asItem(), 2, 1, 6, 7));
+            level2.add((trader, random) -> new SellingItemTrade(ModBlocks.PET_BED_BLOCKS.get(DyeColor.byId(random.nextInt(16))).get().asItem(), 2, 1, 6, 7).getOffer(trader, random));
             level2.add(new SellingItemTrade(ModItems.DEED_OF_OWNERSHIP.get(), 3, 1, 2, 7));
 
             level3.add(new SellingItemTrade(ModItems.ROTTEN_APPLE.get(), 4, 1, 1, 10));
@@ -1044,6 +1131,7 @@ public class EventProxy {
             level5.add(new SellingItemTrade(Items.TURTLE_SCUTE, 21, 1, 3, 18));
             level5.add(new EnchantItemTrade(ModItems.COLLAR_TAG.get(), 50, 4, 38, 3, 20));
             level5.add(new SellingRandomEnchantedBook(15));
+            level5.add(new SellingEnchantedBook(ModEnchantments.CHARISMA, 2, 12, 1, 18, 0.02F));
 
             trades.put(1, level1);
             trades.put(2, level2);

@@ -46,7 +46,7 @@ public abstract class FrogMixin extends Animal implements IFrog {
         LivingEntity owner = tameable.redomesticate$getTameOwner();
 
         if (tameable.redomesticate$isTame() && owner != null) {
-            if (owner.getLastHurtMob() != null && owner.getLastHurtMob().isAlive() && !TameableUtils.hasSameOwnerAs(this, owner.getLastHurtMob())) {
+            if (owner.getLastHurtMob() != null && owner.getLastHurtMob().isAlive() && TameableUtils.canAttackOwnersTarget(this, owner.getLastHurtMob())) {
                 this.setTarget(owner.getLastHurtMob());
                 this.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, owner.getLastHurtMob());
             }

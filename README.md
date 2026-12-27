@@ -134,7 +134,7 @@ Animal Tamers can be found in villages in their own unique houses (spawn rate co
 unemployed villager using a Pet Bed as a workstation. They trade a variety of animal-related items from both vanilla
 Minecraft and this mod, including unique pet enchants. Their houses contain untamed mobs and sometimes fish tanks.
 
-The Animal Tamer villager can be disabled via datapacks.
+The Animal Tamer villager can be disabled in the config.
 
 ### Deed of Ownership
 

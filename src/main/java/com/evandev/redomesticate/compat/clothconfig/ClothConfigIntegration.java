@@ -41,10 +41,25 @@ public class ClothConfigIntegration {
                 .setTooltip(Component.translatable("redomesticate.configuration.tameableFox.tooltip"))
                 .setSaveConsumer(val -> config.tameableFox = val).build());
 
+        general.addEntry(entryBuilder.startBooleanToggle(Component.translatable("redomesticate.configuration.tameableAxolotl"), config.tameableAxolotl)
+                .setDefaultValue(true)
+                .setTooltip(Component.translatable("redomesticate.configuration.tameableAxolotl.tooltip"))
+                .setSaveConsumer(val -> config.tameableAxolotl = val).build());
+
         general.addEntry(entryBuilder.startBooleanToggle(Component.translatable("redomesticate.configuration.swingThroughPets"), config.swingThroughPets)
                 .setDefaultValue(true)
                 .setTooltip(Component.translatable("redomesticate.configuration.swingThroughPets.tooltip"))
                 .setSaveConsumer(val -> config.swingThroughPets = val).build());
+
+        general.addEntry(entryBuilder.startBooleanToggle(Component.translatable("redomesticate.configuration.sneakToAttackPets"), config.sneakToAttackPets)
+                .setDefaultValue(true)
+                .setTooltip(Component.translatable("redomesticate.configuration.sneakToAttackPets.tooltip"))
+                .setSaveConsumer(val -> config.sneakToAttackPets = val).build());
+
+        general.addEntry(entryBuilder.startBooleanToggle(Component.translatable("redomesticate.configuration.petsAttackPlayers"), config.petsAttackPlayers)
+                .setDefaultValue(true)
+                .setTooltip(Component.translatable("redomesticate.configuration.petsAttackPlayers.tooltip"))
+                .setSaveConsumer(val -> config.petsAttackPlayers = val).build());
 
         general.addEntry(entryBuilder.startBooleanToggle(Component.translatable("redomesticate.configuration.rotten_apple"), config.rottenApple)
                 .setDefaultValue(true)
@@ -60,6 +75,11 @@ public class ClothConfigIntegration {
                 .setDefaultValue(true)
                 .setTooltip(Component.translatable("redomesticate.configuration.rabbitsScareRavagers.tooltip"))
                 .setSaveConsumer(val -> config.rabbitsScareRavagers = val).build());
+
+        general.addEntry(entryBuilder.startBooleanToggle(Component.translatable("redomesticate.configuration.animalTamerVillager"), config.animalTamerVillager)
+                .setDefaultValue(true)
+                .setTooltip(Component.translatable("redomesticate.configuration.animalTamerVillager.tooltip"))
+                .setSaveConsumer(val -> config.animalTamerVillager = val).build());
 
         general.addEntry(entryBuilder.startIntField(Component.translatable("redomesticate.configuration.petstore_village_weight"), config.petStoreVillageWeight)
                 .setDefaultValue(17)

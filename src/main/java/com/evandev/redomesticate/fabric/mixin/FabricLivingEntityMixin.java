@@ -18,10 +18,7 @@ public abstract class FabricLivingEntityMixin {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void redomesticate$onLivingTick(CallbackInfo ci) {
-        LivingEntity entity = (LivingEntity) (Object) this;
-        if (!entity.level().isClientSide()) {
-            EventProxy.onLivingUpdate(entity);
-        }
+        EventProxy.onLivingUpdate((LivingEntity) (Object) this);
     }
 
     @Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)

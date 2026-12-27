@@ -1,5 +1,8 @@
 package com.evandev.redomesticate.event;
 
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import com.evandev.redomesticate.util.EnchantmentValues;
 import com.evandev.redomesticate.util.VersionCompat;
@@ -55,11 +58,15 @@ public class InteractionHandler {
             return InteractionResult.PASS;
         }
 
+        if (TameableUtils.isZombiePet(mob)) {
+            return InteractionResult.SUCCESS;
+        }
+
         ItemStack itemInHand = player.getItemInHand(hand);
         ICommandableMob commandable = (ICommandableMob) mob;
         boolean isClient = player.level().isClientSide();
 
-        if (!TameableUtils.isTamed(mob)) {
+        if (!TameableUtils.isTamed(mob) && (ModConfig.get().tameableAxolotl || !(mob instanceof Axolotl))) {
             Registry<TamingDefinition> tamingRegistry = player.level().registryAccess().registryOrThrow(TamingDefinition.REGISTRY_KEY);
             Optional<TamingDefinition> tamingDef = tamingRegistry.stream()
                     .filter(def -> def.entities().contains(mob.getType().builtInRegistryHolder()) && def.items().test(itemInHand))
@@ -112,6 +119,14 @@ public class InteractionHandler {
             }
         }
 
+        if (mob instanceof Rabbit && TameableUtils.isTamed(mob) && itemInHand.is(Items.HAY_BLOCK) && mob.getHealth() < mob.getMaxHealth()) {
+            if (isClient) return InteractionResult.SUCCESS;
+
+            mob.heal(3);
+            if (!player.isCreative()) itemInHand.shrink(1);
+            return InteractionResult.SUCCESS;
+        }
+
         if (itemInHand.is(ModItems.DEED_OF_OWNERSHIP.get())) {
             CustomData data = itemInHand.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
             boolean isBound = data.copyTag().contains("HasBoundEntity") && NbtCompat.getBoolean(data.copyTag(), "HasBoundEntity");
@@ -132,6 +147,7 @@ public class InteractionHandler {
                 if (boundUUID != null && boundUUID.equals(mob.getUUID()) && !TameableUtils.isPetOf(player, mob)) {
                     if (isClient) return InteractionResult.SUCCESS;
 
+                    Entity previousOwner = TameableUtils.getOwnerOf(mob);
                     if (mob instanceof TamableAnimal tamableAnimal) {
                         tamableAnimal.setTame(true, false);
                         VersionCompat.setOwnerUUID(tamableAnimal, player.getUUID());
@@ -145,6 +161,12 @@ public class InteractionHandler {
                     }
                     VersionCompat.swing(player, hand, false);
                     if (!player.getAbilities().instabuild) itemInHand.shrink(1);
+
+                    Component message = Component.translatable("message.redomesticate.set_owner", player.getName(), mob.getName());
+                    VersionCompat.sendMessage(player, message, true);
+                    if (previousOwner instanceof Player previousPlayer && previousPlayer != player) {
+                        VersionCompat.sendMessage(previousPlayer, message, true);
+                    }
                     return InteractionResult.CONSUME;
                 }
             }
@@ -177,7 +199,7 @@ public class InteractionHandler {
                 }
             }
 
-            if (itemInHand.is(ModItems.COLLAR_TAG.get())) {
+            if (itemInHand.is(ModItems.COLLAR_TAG.get()) && !mob.getType().builtInRegistryHolder().is(ModTags.REFUSES_COLLAR_TAGS)) {
                 if (isClient) return InteractionResult.SUCCESS;
 
                 var itemEnchantments = itemInHand.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);

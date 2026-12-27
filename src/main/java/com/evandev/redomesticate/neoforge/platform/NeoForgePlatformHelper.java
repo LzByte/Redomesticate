@@ -21,7 +21,11 @@ import net.neoforged.fml.loading.FMLLoader;
 //?}
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.NeoForgeRenderTypes;
+//? if >=26.4 {
+/^import net.minecraft.tags.BlockTags;
+^///?} else {
 import net.neoforged.neoforge.common.Tags;
+//?}
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -92,7 +96,11 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public boolean isOre(BlockState state) {
+        //? if >=26.4 {
+        /^return state.is(BlockTags.ORES);
+        ^///?} else {
         return state.is(Tags.Blocks.ORES);
+        //?}
     }
 
     @Override

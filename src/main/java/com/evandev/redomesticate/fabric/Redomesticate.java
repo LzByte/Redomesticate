@@ -12,7 +12,6 @@ import com.evandev.redomesticate.fabric.network.FabricNetworking;
 import com.evandev.redomesticate.fabric.registry.FabricModLoot;
 import com.evandev.redomesticate.registry.ModPOIs;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -52,9 +51,6 @@ public class Redomesticate implements ModInitializer {
         ServerEntityEvents.ENTITY_LOAD.register(EventProxy::onEntityJoinWorldEvent);
         ServerEntityEvents.ENTITY_UNLOAD.register(EventProxy::onEntityLeaveWorld);
         EntityTrackingEvents.START_TRACKING.register((entity, player) -> EventProxy.onPlayerStartTracking(player, entity));
-        ServerEntityWorldChangeEvents.AFTER_ENTITY_CHANGE_WORLD.register((originalEntity, newEntity, origin, destination) -> {
-            EventProxy.onEntityTravelToDimension(newEntity, destination);
-        });
 
         DynamicRegistries.registerSynced(TamingDefinition.REGISTRY_KEY, TamingDefinition.CODEC);
         DynamicRegistries.registerSynced(TransformationDefinition.REGISTRY_KEY, TransformationDefinition.CODEC);
