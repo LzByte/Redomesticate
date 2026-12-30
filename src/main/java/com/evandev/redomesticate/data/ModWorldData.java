@@ -141,6 +141,7 @@ public class ModWorldData extends SavedData {
     }
 
     public void addLanternRequest(LanternRequest request) {
+        this.lanternRequestList.removeIf(existing -> existing.getPetUUID().equals(request.getPetUUID()));
         this.lanternRequestList.add(request);
         this.setDirty();
     }

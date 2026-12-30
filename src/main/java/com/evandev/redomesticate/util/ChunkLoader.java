@@ -31,7 +31,7 @@ public class ChunkLoader {
         //? if >=26.1 {
         /*serverLevel.getChunkSource().addTicketWithRadius(LANTERN_TICKET.get(), chunkPos, 2);
         *///?} else {
-        serverLevel.getChunkSource().chunkMap.getDistanceManager().addRegionTicket(LANTERN_TICKET, chunkPos, 31, petId);
+        serverLevel.getChunkSource().chunkMap.getDistanceManager().addRegionTicket(LANTERN_TICKET, chunkPos, 2, petId);
         //?}
     }
 
@@ -40,7 +40,7 @@ public class ChunkLoader {
         //? if >=26.1 {
         /*serverLevel.getChunkSource().removeTicketWithRadius(LANTERN_TICKET.get(), chunkPos, 2);
         *///?} else {
-        serverLevel.getChunkSource().chunkMap.getDistanceManager().removeRegionTicket(LANTERN_TICKET, chunkPos, 31, petId);
+        serverLevel.getChunkSource().chunkMap.getDistanceManager().removeRegionTicket(LANTERN_TICKET, chunkPos, 2, petId);
         //?}
     }
 }
